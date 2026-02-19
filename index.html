@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archies Seahawks Quiz! 🏈</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Russo+One&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --seahawks-blue: #002244;
+            --seahawks-green: #69BE28;
+            --seahawks-grey: #A5ACAF;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--seahawks-blue) 0%, #001a33 50%, #003366 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Flying Footballs Background */
+        .footballs {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .football {
+            position: absolute;
+            font-size: 2rem;
+            animation: fly 12s infinite linear;
+            opacity: 0.3;
+        }
+
+        .football:nth-child(1) { left: 10%; animation-duration: 10s; animation-delay: 0s; }
+        .football:nth-child(2) { left: 20%; animation-duration: 14s; animation-delay: 2s; }
+        .football:nth-child(3) { left: 35%; animation-duration: 11s; animation-delay: 4s; }
+        .football:nth-child(4) { left: 50%; animation-duration: 16s; animation-delay: 1s; }
+        .football:nth-child(5) { left: 65%; animation-duration: 13s; animation-delay: 3s; }
+        .football:nth-child(6) { left: 75%; animation-duration: 9s; animation-delay: 5s; }
+        .football:nth-child(7) { left: 85%; animation-duration: 15s; animation-delay: 2s; }
+        .football:nth-child(8) { left: 95%; animation-duration: 12s; animation-delay: 4s; }
+
+        @keyframes fly {
+            0% { top: -50px; transform: rotate(0deg); }
+            100% { top: 110vh; transform: rotate(720deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 0 5px var(--seahawks-green);
+            text-align: center;
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .logo {
+            width: 120px;
+            height: auto;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-family: 'Russo One', sans-serif;
+            font-size: 2.5rem;
+            color: var(--seahawks-blue);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .football-emoji {
+            font-size: 4rem;
+            animation: bounce 2s infinite;
+            display: inline-block;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(15deg); }
+        }
+
+        .start-btn, .next-btn, .restart-btn {
+            background: linear-gradient(135deg, var(--seahawks-green), #4a9e1c);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 1.5rem;
+            font-family: 'Russo One', sans-serif;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(105, 190, 40, 0.4);
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .start-btn:hover, .next-btn:hover, .restart-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(105, 190, 40, 0.5);
+        }
+
+        /* Quiz Screen */
+        .quiz-screen {
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 3px solid var(--seahawks-blue);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--seahawks-green), var(--seahawks-blue));
+            background-size: 200% 100%;
+            animation: progressGlow 2s linear infinite;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        @keyframes progressGlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        .question-number {
+            font-size: 1rem;
+            color: var(--seahawks-green);
+            margin-bottom: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .question {
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.8rem;
+            color: var(--seahawks-blue);
+            margin-bottom: 30px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .option {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 3px solid transparent;
+            padding: 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .option:hover {
+            transform: translateY(-3px);
+            border-color: var(--seahawks-green);
+            box-shadow: 0 10px 25px rgba(105, 190, 40, 0.2);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, var(--seahawks-blue), #003366);
+            color: white;
+            border-color: var(--seahawks-green);
+            transform: scale(1.02);
+        }
+
+        .option-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--seahawks-blue), #001a33);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 20px;
+            color: white;
+            border: 4px solid var(--seahawks-green);
+        }
+
+        .player-name {
+            font-family: 'Russo One', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            color: var(--seahawks-green);
+        }
+
+        .player-position {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+            color: var(--seahawks-grey);
+        }
+
+        .player-image {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 5px solid var(--seahawks-green);
+            background: var(--seahawks-grey);
+        }
+
+        .player-number {
+            font-family: 'Russo One', sans-serif;
+            font-size: 4rem;
+            color: var(--seahawks-green);
+            margin-bottom: 15px;
+        }
+
+        .player-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            background: rgba(105, 190, 40, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .traits {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .trait {
+            background: var(--seahawks-green);
+            color: var(--seahawks-blue);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .share-text {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .go-hawks {
+            font-family: 'Russo One', sans-serif;
+            color: var(--seahawks-green);
+            font-size: 1.5rem;
+            margin-top: 20px;
+            text-transform: uppercase;
+        }
+
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .question { font-size: 1.4rem; }
+            .options { grid-template-columns: 1fr; }
+            .card { padding: 25px; }
+            .player-name { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Flying Footballs -->
+    <div class="footballs">
+        <div class="football">🏈</div>
+        <div class="football">🏈</div>
+        <div class="football">🏈</div>
+        <div class="football">🏈</div>
+        <div class="football">🏈</div>
+        <div class="football">🏈</div>
+        <div class="football">🏈</div>
+        <div class="football">🏈</div>
+    </div>
+
+    <div class="container">
+        <!-- Start Screen -->
+        <div class="card" id="start-screen">
+            <span class="football-emoji">🏈</span>
+            <h1>Archies Seahawks Quiz!</h1>
+            <p class="subtitle">Answer 10 football questions to find out which Seahawks player you are!</p>
+            <button class="start-btn" onclick="startQuiz()">Let's Go Hawks!</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="card quiz-screen" id="quiz-screen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <p class="question-number" id="question-number">Question 1 of 10</p>
+            <h2 class="question" id="question"></h2>
+            <div class="options" id="options"></div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()" style="display: none;">Next Play →</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="card result-screen" id="result-screen">
+            <h1>You Are...</h1>
+            <div class="result-card" id="result-card">
+                <div class="player-number" id="player-number"></div>
+                <h2 class="player-name" id="player-name"></h2>
+                <p class="player-position" id="player-position"></p>
+                <img class="player-image" id="player-image" src="" alt="Your Seahawk">
+                <p class="player-description" id="player-description"></p>
+                <div class="traits" id="traits"></div>
+            </div>
+            <p class="go-hawks">Go Hawks! 🦅</p>
+            <p class="share-text">Share with your friends and see which Seahawk they are!</p>
+            <button class="restart-btn" onclick="restartQuiz()">Play Again! 🔄</button>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas" class="confetti"></canvas>
+
+    <script>
+        const questions = [
+            {
+                question: "It's 4th and goal - what do you do?",
+                options: [
+                    { icon: "🎯", text: "Go for the touchdown!", traits: ["brave", "leader", "clutch"] },
+                    { icon: "🦶", text: "Kick the field goal", traits: ["smart", "reliable", "calm"] },
+                    { icon: "🏃", text: "Run it in myself!", traits: ["fast", "athletic", "explosive"] },
+                    { icon: "🤝", text: "Trust my teammates", traits: ["team", "supportive", "humble"] }
+                ]
+            },
+            {
+                question: "How do you celebrate a big play?",
+                options: [
+                    { icon: "💪", text: "Flex on 'em!", traits: ["strong", "confident", "bold"] },
+                    { icon: "🤝", text: "High-five the team", traits: ["team", "humble", "supportive"] },
+                    { icon: "🎉", text: "Dance it out!", traits: ["fun", "energetic", "playful"] },
+                    { icon: "😎", text: "Stay cool, act like I've been there", traits: ["calm", "focused", "veteran"] }
+                ]
+            },
+            {
+                question: "What's your favorite football position?",
+                options: [
+                    { icon: "🎯", text: "Quarterback - I lead the team", traits: ["leader", "smart", "clutch"] },
+                    { icon: "🏃", text: "Running Back - I break tackles", traits: ["fast", "athletic", "explosive"] },
+                    { icon: "🖐️", text: "Wide Receiver - I make big catches", traits: ["quick", "reliable", "playmaker"] },
+                    { icon: "🛡️", text: "Defense - I stop the other team", traits: ["strong", "tough", "fearless"] }
+                ]
+            },
+            {
+                question: "Your team is down by 7 in the 4th quarter. How do you feel?",
+                options: [
+                    { icon: "🔥", text: "Fired up! We got this!", traits: ["clutch", "brave", "energetic"] },
+                    { icon: "🧠", text: "Focused - time to execute", traits: ["calm", "smart", "focused"] },
+                    { icon: "💪", text: "Time to carry the team!", traits: ["leader", "strong", "confident"] },
+                    { icon: "⚡", text: "I play my best when it's close", traits: ["explosive", "clutch", "playmaker"] }
+                ]
+            },
+            {
+                question: "What's your best skill?",
+                options: [
+                    { icon: "⚡", text: "Speed - nobody can catch me", traits: ["fast", "quick", "explosive"] },
+                    { icon: "💪", text: "Strength - I move people", traits: ["strong", "tough", "powerful"] },
+                    { icon: "🧠", text: "Smarts - I read the play perfectly", traits: ["smart", "focused", "veteran"] },
+                    { icon: "🎯", text: "Accuracy - I don't miss", traits: ["reliable", "calm", "clutch"] }
+                ]
+            },
+            {
+                question: "Pick your game day meal!",
+                options: [
+                    { icon: "🍗", text: "Chicken - lean protein!", traits: ["athletic", "focused", "disciplined"] },
+                    { icon: "🍝", text: "Pasta - carbs for energy!", traits: ["energetic", "prepared", "smart"] },
+                    { icon: "🍔", text: "Burger - big and strong!", traits: ["strong", "bold", "powerful"] },
+                    { icon: "🥗", text: "Salad - healthy choice!", traits: ["smart", "disciplined", "calm"] }
+                ]
+            },
+            {
+                question: "What do you do before a big game?",
+                options: [
+                    { icon: "🎵", text: "Listen to hype music", traits: ["energetic", "explosive", "fun"] },
+                    { icon: "📖", text: "Study the playbook", traits: ["smart", "prepared", "focused"] },
+                    { icon: "🧘", text: "Stay calm and meditate", traits: ["calm", "veteran", "humble"] },
+                    { icon: "💬", text: "Pump up my teammates", traits: ["leader", "team", "supportive"] }
+                ]
+            },
+            {
+                question: "What's your football dream?",
+                options: [
+                    { icon: "🏆", text: "Win the Super Bowl!", traits: ["clutch", "leader", "brave"] },
+                    { icon: "⭐", text: "Be an All-Pro!", traits: ["playmaker", "confident", "explosive"] },
+                    { icon: "📊", text: "Break all the records!", traits: ["fast", "athletic", "determined"] },
+                    { icon: "🤝", text: "Be a great teammate", traits: ["team", "humble", "supportive"] }
+                ]
+            },
+            {
+                question: "How would your coaches describe you?",
+                options: [
+                    { icon: "🎖️", text: "A natural leader", traits: ["leader", "confident", "veteran"] },
+                    { icon: "⚡", text: "Electrifying playmaker", traits: ["explosive", "playmaker", "fast"] },
+                    { icon: "🧱", text: "Rock solid and dependable", traits: ["reliable", "tough", "strong"] },
+                    { icon: "🧠", text: "Football genius", traits: ["smart", "focused", "calm"] }
+                ]
+            },
+            {
+                question: "What makes you want to play football?",
+                options: [
+                    { icon: "🏟️", text: "The roar of the crowd!", traits: ["energetic", "bold", "playmaker"] },
+                    { icon: "👊", text: "The competition!", traits: ["tough", "fearless", "determined"] },
+                    { icon: "👨‍👩‍👧‍👦", text: "Making my family proud!", traits: ["humble", "team", "heart"] },
+                    { icon: "🎯", text: "Being the best!", traits: ["confident", "leader", "clutch"] }
+                ]
+            }
+        ];
+
+        const players = [
+            {
+                name: "Kenneth Walker III",
+                number: "9",
+                position: "Running Back",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/x4kfdcdbh3wgzbh5xqnp",
+                description: "You're explosive and unstoppable! Just like Kenneth Walker III, when you get the ball, watch out! You've got speed, power, and the moves to leave defenders in the dust. You're a true playmaker!",
+                traits: ["Explosive", "Fast", "Playmaker"],
+                matchTraits: ["fast", "explosive", "athletic", "playmaker", "quick"]
+            },
+            {
+                name: "Jaxon Smith-Njigba",
+                number: "11",
+                position: "Wide Receiver",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/drlicqfkqlhblnmjhxxo",
+                description: "You're smooth, reliable, and always open! Like JSN, you run perfect routes and have incredible hands. Your teammates can always count on you to make the catch when it matters most!",
+                traits: ["Reliable", "Smooth", "Clutch"],
+                matchTraits: ["reliable", "clutch", "smart", "focused", "playmaker"]
+            },
+            {
+                name: "Devon Witherspoon",
+                number: "21",
+                position: "Cornerback",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/pwk1bqkiqxmdrqvovlx8",
+                description: "You're fearless and love competition! Like Spoon, you're not afraid of any challenge and you bring the energy every single play. Defense wins championships and you're a lockdown defender!",
+                traits: ["Fearless", "Energetic", "Competitor"],
+                matchTraits: ["fearless", "tough", "confident", "energetic", "bold"]
+            },
+            {
+                name: "Tariq Woolen",
+                number: "27",
+                position: "Cornerback",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/clhjh2fzyhfxvhijcwvc",
+                description: "You're tall, fast, and a total ballhawk! Like Riq Woolen, you have elite speed and length that makes you a nightmare for receivers. When the ball's in the air, it's YOUR ball!",
+                traits: ["Athletic", "Fast", "Ballhawk"],
+                matchTraits: ["fast", "athletic", "explosive", "tall", "quick"]
+            },
+            {
+                name: "Boye Mafe",
+                number: "53",
+                position: "Linebacker",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/qllrnsmwwt1n8gxhz13g",
+                description: "You're a relentless pass rusher! Like Boye Mafe, you bring the heat on every play. Quarterbacks fear you because when you set your sights on a sack, nothing can stop you!",
+                traits: ["Relentless", "Powerful", "Fearless"],
+                matchTraits: ["strong", "powerful", "tough", "fearless", "determined"]
+            },
+            {
+                name: "Sam Darnold",
+                number: "14",
+                position: "Quarterback",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/gqgltmtmumjxibuahcqg",
+                description: "You're a leader who's been through it all! Like Sam Darnold, you have experience and poise. You lead by example and your teammates trust you to run the offense!",
+                traits: ["Leader", "Experienced", "Poised"],
+                matchTraits: ["leader", "veteran", "calm", "smart", "experienced"]
+            },
+            {
+                name: "Jalen Milroe",
+                number: "6",
+                position: "Quarterback",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/szuavy4ygj7y8a8cjrqh",
+                description: "You're the exciting new star! Like Jalen Milroe, you bring dual-threat ability - you can throw it deep AND run past defenders. The future is bright with you leading the way!",
+                traits: ["Dynamic", "Exciting", "Dual-Threat"],
+                matchTraits: ["athletic", "explosive", "fast", "brave", "energetic"]
+            },
+            {
+                name: "Leonard Williams",
+                number: "99",
+                position: "Defensive Tackle",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/ejgtijgbtlnydvxhqwrf",
+                description: "You're a force in the middle! Like Leonard Williams, you're big, strong, and dominate the line of scrimmage. Offensive lines can't block you - you're unstoppable!",
+                traits: ["Dominant", "Strong", "Veteran"],
+                matchTraits: ["strong", "powerful", "veteran", "tough", "dominant"]
+            },
+            {
+                name: "Cooper Kupp",
+                number: "10",
+                position: "Wide Receiver",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/ryhqk90zmuhpuwfpnpre",
+                description: "You're a Super Bowl hero! Like Cooper Kupp, you're incredibly smart, run perfect routes, and always come through in clutch moments. You study the game and it shows!",
+                traits: ["Smart", "Clutch", "Champion"],
+                matchTraits: ["smart", "clutch", "reliable", "focused", "prepared"]
+            },
+            {
+                name: "Jason Myers",
+                number: "5",
+                position: "Kicker",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/qcxnkzgblxlnlbmfqvqy",
+                description: "You're cool under pressure! Like Jason Myers, when the game is on the line, you deliver. You stay calm when others panic and you've got ice in your veins!",
+                traits: ["Calm", "Reliable", "Clutch"],
+                matchTraits: ["calm", "reliable", "clutch", "disciplined", "focused"]
+            },
+            {
+                name: "DeMarcus Lawrence",
+                number: "0",
+                position: "Linebacker",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/cjmjsbxyfsqvmlkktifz",
+                description: "You're a veteran leader! Like DeMarcus Lawrence, you bring experience and toughness to the field. You've seen it all and nothing rattles you. You make everyone around you better!",
+                traits: ["Veteran", "Tough", "Leader"],
+                matchTraits: ["veteran", "leader", "tough", "experienced", "calm"]
+            },
+            {
+                name: "Ernest Jones IV",
+                number: "13",
+                position: "Linebacker",
+                image: "https://static.www.nfl.com/image/private/t_player_profile_landscape/f_auto/league/m9bvr8jjdcnxijvl1mgy",
+                description: "You're the quarterback of the defense! Like Ernest Jones IV, you're smart, you read plays before they happen, and you're always in the right spot. Coaches love you!",
+                traits: ["Smart", "Instinctive", "Leader"],
+                matchTraits: ["smart", "leader", "team", "humble", "supportive"]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let selectedTraits = [];
+        let selectedOption = null;
+
+        function startQuiz() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'block';
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-number').textContent = `Question ${currentQuestion + 1} of ${questions.length}`;
+            document.getElementById('question').textContent = q.question;
+            document.getElementById('progress-fill').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.innerHTML = `<span class="option-icon">${opt.icon}</span>${opt.text}`;
+                btn.onclick = () => selectOption(index, opt.traits);
+                optionsDiv.appendChild(btn);
+            });
+
+            document.getElementById('next-btn').style.display = 'none';
+            selectedOption = null;
+        }
+
+        function selectOption(index, traits) {
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[index].classList.add('selected');
+            selectedTraits = selectedTraits.concat(traits);
+            selectedOption = index;
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            if (selectedOption === null) return;
+            
+            currentQuestion++;
+            
+            if (currentQuestion >= questions.length) {
+                showResult();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+
+            // Count trait occurrences
+            const traitCounts = {};
+            selectedTraits.forEach(trait => {
+                traitCounts[trait] = (traitCounts[trait] || 0) + 1;
+            });
+
+            // Find best matching player
+            let bestMatch = players[0];
+            let bestScore = 0;
+
+            players.forEach(player => {
+                let score = 0;
+                player.matchTraits.forEach(trait => {
+                    score += traitCounts[trait] || 0;
+                });
+                // Add some randomness for variety
+                score += Math.random() * 2;
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestMatch = player;
+                }
+            });
+
+            // Display result
+            document.getElementById('player-number').textContent = `#${bestMatch.number}`;
+            document.getElementById('player-name').textContent = bestMatch.name;
+            document.getElementById('player-position').textContent = bestMatch.position;
+            document.getElementById('player-image').src = bestMatch.image;
+            document.getElementById('player-description').textContent = bestMatch.description;
+            
+            const traitsDiv = document.getElementById('traits');
+            traitsDiv.innerHTML = '';
+            bestMatch.traits.forEach(trait => {
+                const span = document.createElement('span');
+                span.className = 'trait';
+                span.textContent = trait;
+                traitsDiv.appendChild(span);
+            });
+
+            // Confetti!
+            launchConfetti();
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            selectedTraits = [];
+            selectedOption = null;
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'block';
+        }
+
+        // Seahawks-themed confetti
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const confetti = [];
+            const colors = ['#002244', '#69BE28', '#A5ACAF', '#FFFFFF'];
+
+            for (let i = 0; i < 150; i++) {
+                confetti.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speed: Math.random() * 3 + 2,
+                    angle: Math.random() * 360,
+                    spin: Math.random() * 10 - 5
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+
+                confetti.forEach(c => {
+                    if (c.y < canvas.height) {
+                        active = true;
+                        c.y += c.speed;
+                        c.angle += c.spin;
+                        
+                        ctx.save();
+                        ctx.translate(c.x, c.y);
+                        ctx.rotate(c.angle * Math.PI / 180);
+                        ctx.fillStyle = c.color;
+                        ctx.fillRect(-c.w/2, -c.h/2, c.w, c.h);
+                        ctx.restore();
+                    }
+                });
+
+                if (active) {
+                    requestAnimationFrame(animate);
+                }
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
